@@ -1,107 +1,295 @@
-📦 Logistics Backend System (Java + DBMS)
+# Logistics Management System
 
-📌 Overview
-This project is a backend logistics e-commerce system built using Core Java and MySQL, focusing on backend system design, database integrity, and algorithmic route optimization.
-It follows a three-tier architecture (Service → Repository → Database) and demonstrates real-world backend engineering concepts without relying on a UI.
+A modular, console-based Logistics Management System developed in Java that streamlines logistics operations through customer, driver, package, route, and delivery management. The application follows a layered architecture with JDBC-based data persistence, MySQL integration, and a native C++ module for route optimization.
 
-🏗️ Architecture
-The system follows a layered architecture:
+---
 
-CLI Interface
-     ↓
-Service Layer
-     ↓
-Repository Layer
-     ↓
-MySQL Database
-     ↓
-C++ Route Optimizer (Dijkstra via ProcessBuilder)
+## Overview
 
-🧩 Core Features
-Three-tier backend architecture
-Normalized relational database design
-JDBC-based database interaction
-Transaction management (commit / rollback)
-Route optimization using Dijkstra’s algorithm
-Multithreading for background auto-save
-File handling for logs and summary reports
-Robust exception handling
-CLI-based workflow execution
+The Logistics Management System is designed to simulate the day-to-day operations of a logistics company through an interactive command-line interface. The project emphasizes clean software architecture by separating business logic, data access, and domain models into independent layers, making the codebase easier to maintain and extend.
 
-🧱 Domain Model
-The system models real-world logistics entities:
+The application also includes background services for automated system tasks and integrates with an external C++ implementation of Dijkstra's algorithm for shortest-path route calculation.
 
-Person (base class)
-Customer
-Driver
-Product
-Delivery
-Route
-Inheritance is used to reduce redundancy and maintain clean object-oriented design.
+---
 
-🗄️ Database Design
-Fully normalized schema
-Primary keys and foreign keys
-Referential integrity enforced
-Constraints for validation
-Transactional operations for critical workflows
+## Key Features
 
-Example relationships:
-Customer → Delivery
-Delivery → Route
-Product → Delivery
+* **Customer Management**
 
-🧠 Algorithm Integration
-Dijkstra’s algorithm is implemented in C++ for efficient shortest-path computation.
-Java invokes the algorithm using ProcessBuilder, demonstrating inter-language integration.
-Used to compute optimal delivery routes between hubs.
+  * Create, update, view, and delete customer records.
 
-⚙️ Multithreading & File Handling
-Background auto-save thread ensures data persistence.
+* **Driver Management**
 
-File handling is used for:
-System logs
-Delivery summaries
-Thread safety and exception handling are considered.
+  * Maintain driver information and assignments.
 
-🚨 Exception Handling
-The project includes structured handling for:
-Input validation errors
-Database exceptions
-File I/O exceptions
-Process execution failures
-This improves system reliability and fault tolerance.
+* **Package Management**
 
-🖥️ Interface
-The application is CLI-based
-Focus is on business logic and backend reliability, not UI
-Demonstrates complete backend workflows end-to-end
+  * Register, update, and track packages throughout the delivery process.
 
-🛠️ Tech Stack
-Language: Java (Core Java)
-Database: MySQL
-Database Access: JDBC
-Algorithm: Dijkstra’s (C++)
-Concurrency: Java Threads
-Logging: File Handling
-Architecture: Three-tier (Service / Repository / DB)
+* **Route Management**
 
-🎯 Key Learning Outcomes
-Backend system design
-Database schema design and transactions
-Clean code separation using layers
-Real-world use of algorithms in systems
-Multithreading and file handling
-Error handling in production-like backend systems
+  * Manage logistics routes used during deliveries.
 
-🚀 Future Enhancements
-REST API layer (Spring Boot)
-Authentication & authorization
-UI or web-based dashboard
-Caching for frequently accessed routes
-Dockerization
+* **Delivery Management**
 
-📄 License
-This project is developed for learning and demonstration purposes.
+  * Monitor and manage package deliveries.
 
-Rewrite it in GitHub
+* **JDBC-Based Database Persistence**
+
+  * Perform database operations through repository classes using JDBC.
+
+* **Background Processing**
+
+  * Automatic data persistence
+  * Delivery tracking
+  * Daily summary generation
+
+* **Route Optimization**
+
+  * Executes an external C++ implementation of Dijkstra's algorithm using Java's `ProcessBuilder`.
+
+---
+
+# System Architecture
+
+The application follows a layered architecture that separates presentation, business logic, and data access.
+
+```text
+                 Console Interface
+                        │
+                        ▼
+                 Service Layer
+                        │
+                        ▼
+             Repository Interfaces
+                        │
+                        ▼
+         JDBC SQL Repository Layer
+                        │
+                        ▼
+                  MySQL Database
+```
+
+Route optimization is handled independently by invoking a native executable.
+
+```text
+Java Application
+       │
+       ▼
+ProcessBuilder
+       │
+       ▼
+ dijkstra.exe (C++)
+```
+
+---
+
+# Project Structure
+
+```text
+Logistics_Management-main/
+│
+├── src/
+│   ├── db/
+│   ├── Exceptions/
+│   ├── interfaces/
+│   ├── models/
+│   ├── repositories/
+│   │   └── sql/
+│   ├── services/
+│   ├── threading/
+│   ├── utils/
+│   ├── Main.java
+│   └── Test.java
+│
+├── dijkstra.cpp
+├── dijkstra.exe
+├── delivery-log.txt
+└── README.md
+```
+
+---
+
+# Technology Stack
+
+| Category              | Technology                        |
+| --------------------- | --------------------------------- |
+| Programming Language  | Java                              |
+| Database              | MySQL                             |
+| Database Connectivity | JDBC (Java Database Connectivity) |
+| Native Module         | C++                               |
+| Concurrency           | Java Threads                      |
+
+---
+
+# Core Components
+
+## Domain Models
+
+The application defines dedicated domain models representing the core entities of the logistics system.
+
+* Person
+* Customer
+* Driver
+* PackageItem
+* Delivery
+* Route
+* RouteResult
+
+Supporting enumerations include:
+
+* DeliveryStatus
+* PackageStatus
+
+---
+
+## Service Layer
+
+Business logic is encapsulated within dedicated service classes.
+
+* CustomerService
+* DriverService
+* PackageService
+* RouteService
+* DeliveryService
+* DailyReportService
+* ExportService
+
+This separation allows application logic to remain independent from the underlying database implementation.
+
+---
+
+## Repository Layer
+
+The project follows the **Repository Pattern** for database operations.
+
+Repository interfaces define the contract for data access, while SQL repository implementations provide the concrete JDBC-based implementation.
+
+Available SQL repositories include:
+
+* CustomerSQLRepository
+* DriverSQLRepository
+* PackageSQLRepository
+* RouteSQLRepository
+* DeliverySQLRepository
+
+This design improves maintainability by isolating SQL queries from the business logic.
+
+---
+
+## JDBC Integration
+
+Database communication is implemented using **JDBC (Java Database Connectivity)**.
+
+A dedicated database utility class manages database connections, while repository classes execute SQL operations using JDBC APIs. This abstraction enables the service layer to interact with persistent data without directly managing SQL statements or database connections.
+
+The application communicates with a MySQL database named:
+
+```text
+logistics
+```
+
+Before running the project:
+
+* Configure the JDBC connection URL.
+* Update the database username and password if required.
+* Add the MySQL JDBC Connector to the project's classpath.
+
+---
+
+## Background Services
+
+The application initializes multiple background worker threads to automate recurring tasks.
+
+* AutoSaveThread
+* DeliveryTrackerThread
+* DailySummaryThread
+
+These services operate alongside the main application to improve system automation.
+
+---
+
+## Native Route Optimization
+
+The project integrates a native C++ module for shortest-path computation.
+
+Java invokes the executable using `ProcessBuilder`, allowing the application to leverage the performance of a compiled implementation of Dijkstra's algorithm.
+
+Files included:
+
+* `dijkstra.cpp`
+* `dijkstra.exe`
+
+Ensure the executable is available before running route-related functionality.
+
+---
+
+# Getting Started
+
+## Prerequisites
+
+* Java Development Kit (JDK)
+* MySQL Server
+* MySQL JDBC Connector
+* C++ executable (`dijkstra.exe`)
+
+---
+
+## Installation
+
+Clone the repository.
+
+```bash
+git clone <repository-url>
+```
+
+Configure the MySQL database connection.
+
+Add the MySQL JDBC Connector to the project.
+
+Build the project.
+```
+
+Run the application.
+```
+
+---
+
+# Application Entry Point
+
+The application starts from:
+
+```text
+src/Main.java
+```
+
+At startup, background services are initialized before presenting the interactive console menu for managing logistics operations.
+
+---
+
+# Design Principles
+
+The project incorporates several software engineering principles:
+
+* Layered Architecture
+* Repository Pattern
+* Separation of Concerns
+* Object-Oriented Design
+* Modular Code Organization
+* JDBC-Based Persistence
+
+These design choices make the application easier to maintain, extend, and test.
+
+---
+
+# Future Enhancements
+
+Potential improvements include:
+
+* REST API integration
+* Graphical user interface
+* Authentication and role-based authorization
+* External configuration using properties files
+* Logging framework integration
+* Unit and integration testing
+```
